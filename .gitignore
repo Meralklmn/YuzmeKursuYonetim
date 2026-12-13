@@ -1,0 +1,39 @@
+## Visual Studio
+.vs/
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+_ReSharper*/
+*.DotSettings.user
+packages/
+*.nupkg
+TestResults/
+
+## Gizli bilgiler (API anahtarı, bağlantı dizesi) - REPOYA YÜKLENMEZ
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+secrets.json
+*.env
+.env
+
+## Yerel veritabanı dosyaları
+*.db
+*.db-shm
+*.db-wal
+*.mdf
+*.ldf
+
+## DevExpress
+*.licx.bak
+
+## Arsiv dosyalari
+*.zip
