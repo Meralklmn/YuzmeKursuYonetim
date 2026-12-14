@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="YuzmeKursu.DataAccess/YuzmeKursu.DataAccess.csproj" />
+  <Project Path="YuzmeKursu.Entities/YuzmeKursu.Entities.csproj" />
+</Solution>

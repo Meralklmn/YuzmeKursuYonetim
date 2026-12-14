@@ -18,7 +18,7 @@ yorum ve seviye önerisi** üreten bir Windows Forms masaüstü uygulamasıdır.
 ## Kullanılan Teknolojiler
 | Alan | Teknoloji |
 |---|---|
-| IDE / Dil | Visual Studio 2026, C# (.NET 8) |
+| IDE / Dil | Visual Studio 2026, C# (.NET 10) |
 | Arayüz | DevExpress WinForms |
 | Veritabanı | SQLite + Entity Framework Core |
 | Yapay zekâ | Google Gemini API (HttpClient) |
@@ -38,7 +38,7 @@ Ogrenciler, Antrenorler, Havuzlar, KursGruplari, Kayitlar, Yoklamalar, Odemeler,
 
 ## Kurulum ve Çalıştırma
 1. Repoyu klonlayın: `git clone <repo-adresi>`
-2. Visual Studio 2026 ile `YuzmeKursuYonetim.sln` dosyasını açın.
+2. Visual Studio 2026 ile `YuzmeKursuYonetim.slnx` dosyasını açın.
 3. DevExpress WinForms (deneme veya lisanslı) kurulu olmalıdır.
 4. `YuzmeKursu.UI` içindeki `appsettings.example.json` dosyasını `appsettings.json` olarak kopyalayıp
    kendi Gemini API anahtarınızı girin.

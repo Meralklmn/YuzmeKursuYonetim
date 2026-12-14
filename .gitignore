@@ -37,3 +37,8 @@ secrets.json
 
 ## Arsiv dosyalari
 *.zip
+
+## Yardimci betikler
+_*.bat
+_*_log.txt
+_commit_mesaji.txt
