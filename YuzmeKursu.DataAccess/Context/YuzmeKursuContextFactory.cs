@@ -24,12 +24,16 @@ namespace YuzmeKursu.DataAccess.Context
         public YuzmeKursuContext Olustur() => new YuzmeKursuContext(_options);
 
         /// <summary>
-        /// Veritabanı dosyası yoksa tabloları ile birlikte oluşturur.
+        /// Veritabanı dosyası yoksa tabloları ile birlikte oluşturur;
+        /// istenirse boş veritabanına örnek veriler ekler.
         /// </summary>
-        public void VeritabaniniHazirla()
+        public void VeritabaniniHazirla(bool ornekVeriYukle = true)
         {
             using var context = Olustur();
             context.Database.EnsureCreated();
+
+            if (ornekVeriYukle)
+                Seed.OrnekVeriYukleyici.Yukle(context);
         }
     }
 }
