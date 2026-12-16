@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>YuzmeKursu.Business</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\YuzmeKursu.Entities\YuzmeKursu.Entities.csproj" />
+    <ProjectReference Include="..\YuzmeKursu.DataAccess\YuzmeKursu.DataAccess.csproj" />
+  </ItemGroup>
+
+</Project>
