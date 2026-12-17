@@ -40,7 +40,7 @@ namespace YuzmeKursu.UI.Formlar.Ogrenci
             return form.ShowDialog(this) == DialogResult.OK;
         }
 
-        protected override string SilButonMetni => "Pasife Al";
+        public override string SilMetni => "Pasife Al";
 
         protected override string SilmeOnayMetni(OgrenciVarligi kayit) =>
             $"{kayit.AdSoyad} pasife alınsın mı?\nGeçmiş yoklama ve ödeme kayıtları korunur.";

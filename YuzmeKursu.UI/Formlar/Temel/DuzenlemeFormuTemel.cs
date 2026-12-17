@@ -20,7 +20,7 @@ namespace YuzmeKursu.UI.Formlar.Temel
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(genislik, yukseklik);
+            ClientSize = new Size(Tema.Px(genislik), Tema.Px(yukseklik));
 
             Yerlesim = new LayoutControl { Dock = DockStyle.Fill };
 

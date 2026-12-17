@@ -15,7 +15,7 @@ namespace YuzmeKursu.UI
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 9.5f);
+            WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 10f);
             UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
 
             try

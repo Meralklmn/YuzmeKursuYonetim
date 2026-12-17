@@ -1,25 +1,60 @@
+using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using YuzmeKursu.Entities.Abstract;
+using YuzmeKursu.UI.Kontroller;
 using YuzmeKursu.UI.Yardimcilar;
 
 namespace YuzmeKursu.UI.Formlar.Temel
 {
     /// <summary>
-    /// Tüm liste ekranlarının ortak soyut (abstract) temel formu.
-    /// Grid, araç çubuğu (Yeni / Düzenle / Sil / Yenile) ve hata yönetimi burada;
-    /// her alt form yalnızca kendi verisini ve kolonlarını tanımlar (Template Method).
+    /// Tüm liste sayfalarının ortak soyut (abstract) temel formu.
+    /// Başlık, grid, arama ve hata yönetimi burada; her alt form yalnızca
+    /// kendi verisini, kolonlarını ve işlemlerini tanımlar (Template Method).
     /// </summary>
-    public abstract class ListeFormuTemel<T> : XtraForm where T : class, IEntity
+    public abstract class ListeFormuTemel<T> : XtraForm, IYenilenebilir, IListeIslemleri, IAranabilir where T : class, IEntity
     {
         protected readonly GridControl Grid;
         protected readonly GridView View;
+        private readonly LabelControl _lblAltBaslik;
 
         protected ListeFormuTemel(string baslik)
         {
             Text = baslik;
 
+            BackColor = Tema.Zemin;
+
+            // ---- Sayfa başlığı ve işlem düğmeleri ----
+            var ust = new Panel { Dock = DockStyle.Top, Height = Tema.Px(86), BackColor = Tema.Zemin, Padding = new Padding(Tema.Px(8), Tema.Px(6), Tema.Px(8), Tema.Px(10)) };
+            var lblBaslik = Tema.Etiket(baslik, Tema.Koyu(20f), Tema.Baslik);
+            lblBaslik.Location = new Point(Tema.Px(8), Tema.Px(6));
+            _lblAltBaslik = new LabelControl { AutoSizeMode = LabelAutoSizeMode.Horizontal };
+            _lblAltBaslik.Appearance.Font = Tema.Yazi(10f);
+            _lblAltBaslik.Appearance.ForeColor = Tema.Ikincil;
+            _lblAltBaslik.Appearance.BackColor = Color.Transparent;
+            _lblAltBaslik.Location = new Point(Tema.Px(10), Tema.Px(48));
+
+            var dugmeler = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                FlowDirection = FlowDirection.RightToLeft,
+                WrapContents = false,
+                AutoSize = true,
+                BackColor = Tema.Zemin,
+                Padding = new Padding(0, Tema.Px(14), 0, 0)
+            };
+            dugmeler.Controls.Add(IslemButonu("Yeni", Simge.Ekle, YeniKayit, birincil: true));
+            dugmeler.Controls.Add(IslemButonu("Düzenle", Simge.Duzenle, SeciliyiDuzenle));
+            dugmeler.Controls.Add(IslemButonu(SilMetni, Simge.Sil, SeciliyiSil));
+            dugmeler.Controls.Add(IslemButonu("Yenile", Simge.Yenile, Yenile));
+            dugmeler.Controls.Add(IslemButonu("Excel", Simge.Excel, ExceleAktar));
+
+            ust.Controls.Add(lblBaslik);
+            ust.Controls.Add(_lblAltBaslik);
+            ust.Controls.Add(dugmeler);
+
+            // ---- Grid ----
             Grid = new GridControl { Dock = DockStyle.Fill };
             View = new GridView(Grid);
             Grid.MainView = View;
@@ -27,25 +62,27 @@ namespace YuzmeKursu.UI.Formlar.Temel
 
             View.OptionsBehavior.Editable = false;
             View.OptionsView.ShowGroupPanel = false;
-            View.OptionsView.ShowAutoFilterRow = true;
+            View.OptionsDetail.EnableMasterViewMode = false;
             View.OptionsFind.AlwaysVisible = true;
-            View.OptionsFind.FindNullPrompt = "Aramak için yazın...";
-            View.OptionsSelection.EnableAppearanceFocusedCell = false;
+            View.OptionsFind.ShowFindButton = false;
+            View.OptionsFind.ShowClearButton = false;
+            View.OptionsFind.FindNullPrompt = "Ara...";
+            Gosterim.ModernTablo(View);
             View.DoubleClick += (s, e) => SeciliyiDuzenle();
             View.CustomColumnDisplayText += (s, e) => Gosterim.GridMetni(e);
+            View.CustomDrawCell += (s, e) =>
+            {
+                Gosterim.SeviyeEtiketiCiz(e);
+                if (!e.Handled)
+                    Gosterim.AvatarCiz(e);
+            };
 
-            var arac = new PanelControl { Dock = DockStyle.Top, Height = 50 };
-            var akis = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(8, 7, 8, 0), BackColor = Color.Transparent };
-            akis.Controls.Add(Buton("Yeni", "Add;Size16x16", (s, e) => YeniKayit()));
-            akis.Controls.Add(Buton("Düzenle", "Edit;Size16x16", (s, e) => SeciliyiDuzenle()));
-            akis.Controls.Add(Buton(SilButonMetni, "Delete;Size16x16", (s, e) => SeciliyiSil()));
-            akis.Controls.Add(Buton("Yenile", "Refresh;Size16x16", (s, e) => Yenile()));
-            akis.Controls.Add(Buton("Excel'e Aktar", "ExportToXLSX;Size16x16", (s, e) => ExceleAktar()));
-            arac.Controls.Add(akis);
+            var gridKutusu = new YuvarlakPanel { Dock = DockStyle.Fill, Padding = new Padding(Tema.Px(14)) };
+            gridKutusu.Controls.Add(Grid);
 
             // Dock sırası: önce Fill, sonra Top eklenir
-            Controls.Add(Grid);
-            Controls.Add(arac);
+            Controls.Add(gridKutusu);
+            Controls.Add(ust);
 
             Load += (s, e) =>
             {
@@ -62,8 +99,9 @@ namespace YuzmeKursu.UI.Formlar.Temel
         protected abstract void Sil(T kayit);
 
         // ---- İsteğe bağlı olarak ezilebilen (virtual) üyeler ----
-        protected virtual string SilButonMetni => "Sil";
+        public virtual string SilMetni => "Sil";
         protected virtual string SilmeOnayMetni(T kayit) => "Seçili kayıt silinsin mi?";
+        protected virtual string AltBaslikMetni(int kayitSayisi) => $"{kayitSayisi} kayıt";
 
         protected T? SeciliKayit => View.GetFocusedRow() as T;
 
@@ -71,18 +109,20 @@ namespace YuzmeKursu.UI.Formlar.Temel
         {
             Mesaj.Dene(this, () =>
             {
-                Grid.DataSource = VerileriGetir();
+                var veriler = VerileriGetir();
+                Grid.DataSource = veriler;
                 View.BestFitColumns();
+                _lblAltBaslik.Text = AltBaslikMetni(veriler.Count);
             });
         }
 
-        private void YeniKayit()
+        public void YeniKayit()
         {
             if (YeniKayitAc())
                 Yenile();
         }
 
-        private void SeciliyiDuzenle()
+        public void SeciliyiDuzenle()
         {
             var kayit = SeciliKayit;
             if (kayit == null)
@@ -94,7 +134,7 @@ namespace YuzmeKursu.UI.Formlar.Temel
                 Yenile();
         }
 
-        private void SeciliyiSil()
+        public void SeciliyiSil()
         {
             var kayit = SeciliKayit;
             if (kayit == null)
@@ -108,24 +148,29 @@ namespace YuzmeKursu.UI.Formlar.Temel
                 Yenile();
         }
 
-        private void ExceleAktar()
+        public void ExceleAktar() => Disari.Excel(this, Grid, Text);
+
+        public void Ara(string metin)
         {
-            using var dialog = new SaveFileDialog
-            {
-                Filter = "Excel dosyası (*.xlsx)|*.xlsx",
-                FileName = $"{Text}_{DateTime.Now:yyyyMMdd}.xlsx"
-            };
-            if (dialog.ShowDialog(this) != DialogResult.OK)
-                return;
-            if (Mesaj.Dene(this, () => Grid.ExportToXlsx(dialog.FileName)))
-                Mesaj.Bilgi(this, "Liste Excel'e aktarıldı.");
+            View.ApplyFindFilter(metin);
         }
 
-        private static SimpleButton Buton(string metin, string resim, EventHandler tiklama)
+        private static YuvarlakButon IslemButonu(string metin, string simge, Action tiklama, bool birincil = false)
         {
-            var b = new SimpleButton { Text = metin, Height = 34, AutoSize = true, Margin = new Padding(0, 0, 6, 0) };
-            b.ImageOptions.ImageUri.Uri = resim;
-            b.Click += tiklama;
+            var b = new YuvarlakButon
+            {
+                Text = metin,
+                Ikon = simge,
+                Font = Tema.Kalin(9.5f),
+                Height = Tema.Px(40),
+                Yaricap = Tema.Px(20),
+                Margin = new Padding(Tema.Px(8), 0, 0, 0),
+                Dolgu = birincil ? Tema.Ana : Color.White,
+                UzerindeDolgu = birincil ? Color.FromArgb(29, 78, 216) : Tema.AnaAcik,
+                YaziRengi = birincil ? Color.White : Tema.Baslik,
+                IkonRengi = birincil ? Color.White : Tema.Ana
+            }.Sigdir(14);
+            b.Click += (s, e) => tiklama();
             return b;
         }
     }
