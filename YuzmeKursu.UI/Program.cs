@@ -1,0 +1,35 @@
+using System.IO;
+using DevExpress.LookAndFeel;
+using DevExpress.XtraEditors;
+using YuzmeKursu.UI.Formlar;
+using YuzmeKursu.UI.Yardimcilar;
+
+namespace YuzmeKursu.UI
+{
+    internal static class Program
+    {
+        [STAThread]
+        private static void Main()
+        {
+            Application.SetHighDpiMode(HighDpiMode.SystemAware);
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+
+            WindowsFormsSettings.DefaultFont = new Font("Segoe UI", 9.5f);
+            UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+
+            try
+            {
+                var veritabaniYolu = Path.Combine(AppContext.BaseDirectory, "yuzmekursu.db");
+                var servisler = UygulamaServisleri.Olustur(veritabaniYolu);
+                Application.Run(new AnaForm(servisler));
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show(
+                    "Uygulama başlatılamadı:\n\n" + ex.Message,
+                    "Başlatma hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+    }
+}

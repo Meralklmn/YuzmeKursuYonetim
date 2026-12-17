@@ -2,4 +2,5 @@
   <Project Path="YuzmeKursu.Business/YuzmeKursu.Business.csproj" />
   <Project Path="YuzmeKursu.DataAccess/YuzmeKursu.DataAccess.csproj" />
   <Project Path="YuzmeKursu.Entities/YuzmeKursu.Entities.csproj" />
+  <Project Path="YuzmeKursu.UI/YuzmeKursu.UI.csproj" />
 </Solution>

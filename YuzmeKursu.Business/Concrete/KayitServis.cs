@@ -2,6 +2,7 @@ using YuzmeKursu.Business.Abstract;
 using YuzmeKursu.Business.Exceptions;
 using YuzmeKursu.DataAccess.Abstract;
 using YuzmeKursu.Entities.Concrete;
+using YuzmeKursu.Entities.Enums;
 
 namespace YuzmeKursu.Business.Concrete
 {
@@ -41,7 +42,7 @@ namespace YuzmeKursu.Business.Concrete
 
             if (Math.Abs((int)ogrenci.MevcutSeviye - (int)grup.Seviye) > 1)
                 throw new IsKuraliException(
-                    $"Öğrencinin seviyesi ({ogrenci.MevcutSeviye}) bu grubun seviyesine ({grup.Seviye}) uygun değil.");
+                    $"Öğrencinin seviyesi ({ogrenci.MevcutSeviye.Aciklama()}) bu grubun seviyesine ({grup.Seviye.Aciklama()}) uygun değil.");
 
             return _kayitRepo.Ekle(new Kayit
             {
