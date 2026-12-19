@@ -83,7 +83,7 @@ namespace YuzmeKursu.UI.Yardimcilar
         /// </summary>
         public static void AvatarCiz(RowCellCustomDrawEventArgs e)
         {
-            if (e.Column.FieldName != "AdSoyad" || e.CellValue is not string adSoyad || e.Cache.Graphics == null)
+            if (!e.Column.FieldName.EndsWith("AdSoyad") || e.CellValue is not string adSoyad || adSoyad.Length == 0 || e.Cache.Graphics == null)
                 return;
 
             var parcalar = adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries);

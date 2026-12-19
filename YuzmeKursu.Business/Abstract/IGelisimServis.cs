@@ -9,5 +9,13 @@ namespace YuzmeKursu.Business.Abstract
 
         /// <summary>Öğrencinin değerlendirmeleri, eskiden yeniye.</summary>
         List<GelisimDegerlendirmesi> Degerlendirmeler(int ogrenciId);
+
+        GelisimDegerlendirmesi? Getir(int id);
+        GelisimDegerlendirmesi Ekle(GelisimDegerlendirmesi degerlendirme);
+        void Guncelle(GelisimDegerlendirmesi degerlendirme);
+        void Sil(int id);
+
+        /// <summary>Değerlendirme formu için tüm aktif öğrenciler.</summary>
+        List<Ogrenci> AktifOgrenciler();
     }
 }

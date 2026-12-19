@@ -18,6 +18,8 @@ namespace YuzmeKursu.UI.Yardimcilar
         public IKayitServis Kayit { get; }
         public IPanoServis Pano { get; }
         public IGelisimServis Gelisim { get; }
+        public IYoklamaServis Yoklama { get; private init; } = null!;
+        public IOdemeServis Odeme { get; private init; } = null!;
 
         private UygulamaServisleri(IOgrenciServis ogrenci, IAntrenorServis antrenor,
                                    IKursGrubuServis kursGrubu, IKayitServis kayit, IPanoServis pano, IGelisimServis gelisim)
@@ -43,13 +45,19 @@ namespace YuzmeKursu.UI.Yardimcilar
             var yoklamaRepo = new EfRepository<Yoklama>(factory);
             var degerlendirmeRepo = new EfRepository<GelisimDegerlendirmesi>(factory);
 
+            var odemeRepo = new EfRepository<Odeme>(factory);
+
             return new UygulamaServisleri(
                 new OgrenciServis(ogrenciRepo),
                 new AntrenorServis(antrenorRepo, grupRepo),
                 new KursGrubuServis(grupRepo, kayitRepo, havuzRepo),
                 new KayitServis(kayitRepo, grupRepo, ogrenciRepo),
                 new PanoServis(ogrenciRepo, grupRepo, kayitRepo, yoklamaRepo),
-                new GelisimServis(ogrenciRepo, degerlendirmeRepo));
+                new GelisimServis(ogrenciRepo, degerlendirmeRepo))
+            {
+                Yoklama = new YoklamaServis(yoklamaRepo, kayitRepo, grupRepo),
+                Odeme = new OdemeServis(odemeRepo, kayitRepo)
+            };
         }
     }
 }

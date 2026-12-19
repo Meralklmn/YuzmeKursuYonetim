@@ -1,4 +1,5 @@
 using YuzmeKursu.Business.Abstract;
+using YuzmeKursu.Business.Exceptions;
 using YuzmeKursu.DataAccess.Abstract;
 using YuzmeKursu.Entities.Concrete;
 
@@ -22,8 +23,41 @@ namespace YuzmeKursu.Business.Concrete
                         .ToList();
 
         public List<GelisimDegerlendirmesi> Degerlendirmeler(int ogrenciId) =>
-            _degerlendirmeRepo.GetirHepsi(d => d.OgrenciId == ogrenciId)
+            _degerlendirmeRepo.GetirHepsi(d => d.OgrenciId == ogrenciId && d.AktifMi, d => d.Antrenor!)
                               .OrderBy(d => d.Tarih)
                               .ToList();
+
+        public GelisimDegerlendirmesi? Getir(int id) => _degerlendirmeRepo.GetirId(id);
+
+        public List<Ogrenci> AktifOgrenciler() =>
+            _ogrenciRepo.GetirHepsi(o => o.AktifMi).OrderBy(o => o.Ad).ThenBy(o => o.Soyad).ToList();
+
+        public GelisimDegerlendirmesi Ekle(GelisimDegerlendirmesi degerlendirme)
+        {
+            Dogrula(degerlendirme);
+            return _degerlendirmeRepo.Ekle(degerlendirme);
+        }
+
+        public void Guncelle(GelisimDegerlendirmesi degerlendirme)
+        {
+            Dogrula(degerlendirme);
+            _degerlendirmeRepo.Guncelle(degerlendirme);
+        }
+
+        public void Sil(int id) => _degerlendirmeRepo.Sil(id);
+
+        private void Dogrula(GelisimDegerlendirmesi d)
+        {
+            if (d.OgrenciId <= 0)
+                throw new IsKuraliException("Lütfen bir öğrenci seçin.");
+            if (d.AntrenorId <= 0)
+                throw new IsKuraliException("Lütfen değerlendirmeyi yapan antrenörü seçin.");
+            if (d.Tarih.Date > DateTime.Today)
+                throw new IsKuraliException("Değerlendirme tarihi bugünden ileri olamaz.");
+            if (d.Sure25mSaniye is < 10 or > 300)
+                throw new IsKuraliException("25 m süresi 10 ile 300 saniye arasında olmalıdır.");
+            if (_degerlendirmeRepo.VarMi(x => x.OgrenciId == d.OgrenciId && x.Tarih == d.Tarih.Date && x.Id != d.Id && x.AktifMi))
+                throw new IsKuraliException("Bu öğrenci için aynı tarihte zaten bir değerlendirme var.");
+        }
     }
 }

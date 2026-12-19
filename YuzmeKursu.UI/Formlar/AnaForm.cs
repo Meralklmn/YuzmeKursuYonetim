@@ -3,7 +3,10 @@ using DevExpress.Utils;
 using DevExpress.Utils.Animation;
 using DevExpress.XtraEditors;
 using YuzmeKursu.UI.Formlar.Antrenor;
+using YuzmeKursu.UI.Formlar.GelisimTakip;
 using YuzmeKursu.UI.Formlar.Grup;
+using YuzmeKursu.UI.Formlar.OdemeIslemleri;
+using YuzmeKursu.UI.Formlar.YoklamaIslemleri;
 using YuzmeKursu.UI.Formlar.Ogrenci;
 using YuzmeKursu.UI.Formlar.Pano;
 using YuzmeKursu.UI.Kontroller;
@@ -86,9 +89,9 @@ namespace YuzmeKursu.UI.Formlar
             MenuOgesi(Ogrenciler, Simge.Kisiler, () => new OgrenciListeForm(_servisler.Ogrenci));
             MenuOgesi(Antrenorler, Simge.Egitmen, () => new AntrenorListeForm(_servisler.Antrenor));
             MenuOgesi(KursGruplari, Simge.Takvim, () => new GrupListeForm(_servisler.KursGrubu, _servisler.Antrenor));
-            MenuOgesi(Yoklama, Simge.Liste, () => new HazirlaniyorForm(Yoklama, "19 Aralık"));
-            MenuOgesi(Odemeler, Simge.Para, () => new HazirlaniyorForm(Odemeler, "19 Aralık"));
-            MenuOgesi(GelisimAi, Simge.Grafik, () => new HazirlaniyorForm("Gelişim ve Yapay Zekâ", "20 Aralık"));
+            MenuOgesi(Yoklama, Simge.Liste, () => new YoklamaForm(_servisler.Yoklama, _servisler.KursGrubu));
+            MenuOgesi(Odemeler, Simge.Para, () => new OdemeListeForm(_servisler.Odeme));
+            MenuOgesi(GelisimAi, Simge.Grafik, () => new GelisimForm(_servisler));
             MenuOgesi(Raporlar, Simge.Rapor, () => new HazirlaniyorForm(Raporlar, "20 Aralık"));
             MenuOgesi(Bildirimler, Simge.Zil, () => new BildirimForm(_servisler.Pano));
 
