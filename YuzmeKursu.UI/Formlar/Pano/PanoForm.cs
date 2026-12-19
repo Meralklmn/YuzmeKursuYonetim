@@ -45,8 +45,8 @@ namespace YuzmeKursu.UI.Formlar.Pano
             _kok = new TableLayoutPanel { Dock = DockStyle.Top, ColumnCount = 2, RowCount = 4, BackColor = Tema.Zemin };
             _kok.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             _kok.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Tema.Px(380)));
-            _kok.RowStyles.Add(new RowStyle(SizeType.Absolute, Tema.Px(214)));
-            _kok.RowStyles.Add(new RowStyle(SizeType.Absolute, Tema.Px(104)));
+            _kok.RowStyles.Add(new RowStyle(SizeType.Absolute, Tema.Px(236)));
+            _kok.RowStyles.Add(new RowStyle(SizeType.Absolute, Tema.Px(116)));
             _kok.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
             _kok.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
 
@@ -86,9 +86,9 @@ namespace YuzmeKursu.UI.Formlar.Pano
                 Dalgalar = true,
                 Yaricap = Tema.Px(18)
             };
-            var ust = Tema.Etiket("Daha Sağlıklı Bir Sen İçin", Tema.Koyu(18f), Color.White);
-            var buyuk = Tema.Etiket("Yüzme!", Tema.Koyu(36f, FontStyle.Bold | FontStyle.Italic), Tema.Camgobegi);
-            var alt = Tema.Etiket("Yüzme kurslarınızı kolayca yönetin,\nöğrencilerinizin gelişimini takip edin.", Tema.Yazi(11f), Color.FromArgb(225, 236, 250));
+            var ust = Tema.Etiket("Daha Sağlıklı Bir Sen İçin", Tema.Koyu(16f), Color.White);
+            var buyuk = Tema.Etiket("Yüzme!", Tema.Koyu(32f, FontStyle.Bold | FontStyle.Italic), Tema.Camgobegi);
+            var alt = Tema.Etiket("Yüzme kurslarınızı kolayca yönetin,\nöğrencilerinizin gelişimini takip edin.", Tema.Yazi(10.5f), Color.FromArgb(225, 236, 250));
             var buton = new YuvarlakButon
             {
                 Text = "Yeni Öğrenci Ekle",
@@ -106,10 +106,10 @@ namespace YuzmeKursu.UI.Formlar.Pano
             band.Resize += (s, e) =>
             {
                 int x = Tema.Px(30);
-                ust.Location = new Point(x, Tema.Px(22));
-                buyuk.Location = new Point(x - Tema.Px(4), ust.Bottom - Tema.Px(4));
-                alt.Location = new Point(x, buyuk.Bottom - Tema.Px(2));
-                buton.Location = new Point(x, Math.Min(alt.Bottom + Tema.Px(12), band.Height - buton.Height - Tema.Px(16)));
+                ust.Location = new Point(x, Tema.Px(18));
+                buyuk.Location = new Point(x - Tema.Px(4), ust.Bottom - Tema.Px(6));
+                alt.Location = new Point(x, buyuk.Bottom - Tema.Px(4));
+                buton.Location = new Point(x, alt.Bottom + Tema.Px(10));
             };
             return band;
         }
@@ -122,7 +122,7 @@ namespace YuzmeKursu.UI.Formlar.Pano
             tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             tablo.Controls.Add(KpiKart(Simge.Kisiler, Tema.Ana, Tema.AnaAcik, "Aktif Öğrenci", _lblOgrenci, _lblOgrenciAlt), 0, 0);
             tablo.Controls.Add(KpiKart(Simge.Takvim, Tema.Mor, Tema.MorAcik, "Aktif Kurs Grubu", _lblGrup, _lblGrupAlt), 1, 0);
-            tablo.Controls.Add(KpiKart(Simge.Yildiz, Tema.Turuncu, Tema.TuruncuAcik, "Devam Oranı (30 gün)", _lblDevam, _lblDevamAlt), 2, 0);
+            tablo.Controls.Add(KpiKart(Simge.Yildiz, Tema.Turuncu, Tema.TuruncuAcik, "Devam (30 gün)", _lblDevam, _lblDevamAlt), 2, 0);
             tablo.Controls.Add(KpiKart(Simge.Para, Tema.Yesil, Tema.YesilAcik, $"{DateTime.Today:MMMM} Tahsilatı", _lblTahsilat, _lblTahsilatAlt), 3, 0);
             return tablo;
         }
@@ -130,18 +130,20 @@ namespace YuzmeKursu.UI.Formlar.Pano
         private static Control KpiKart(string simge, Color renk, Color zemin, string baslik, Label deger, Label alt)
         {
             var kart = new YuvarlakPanel { Dock = DockStyle.Fill, Margin = Bosluk(), Padding = new Padding(Tema.Px(16)) };
-            var ikon = new IkonDaire { Icerik = simge, Dolgu = zemin, IcerikRengi = renk, Punto = 15f, Size = new Size(Tema.Px(52), Tema.Px(52)) };
+            var ikon = new IkonDaire { Icerik = simge, Dolgu = zemin, IcerikRengi = renk, Punto = 14f, Size = new Size(Tema.Px(46), Tema.Px(46)) };
             var lblBaslik = Tema.Etiket(baslik, Tema.Yazi(9.5f), Tema.Ikincil);
             kart.Controls.AddRange(new Control[] { ikon, lblBaslik, deger, alt });
-            kart.Resize += (s, e) =>
+            void Yerlestir()
             {
-                ikon.Location = new Point(Tema.Px(16), (kart.Height - ikon.Height) / 2);
-                int x = ikon.Right + Tema.Px(14);
-                lblBaslik.Location = new Point(x, kart.Height / 2 - Tema.Px(28));
-                deger.Location = new Point(x - Tema.Px(2), lblBaslik.Bottom);
-                alt.Location = new Point(deger.Right + Tema.Px(6), deger.Top + (deger.Height - alt.Height) / 2 + Tema.Px(2));
-            };
-            deger.SizeChanged += (s, e) => alt.Left = deger.Right + Tema.Px(6);
+                ikon.Location = new Point(Tema.Px(14), (kart.Height - ikon.Height) / 2);
+                int x = ikon.Right + Tema.Px(12);
+                int ustY = (kart.Height - (lblBaslik.Height + deger.Height + alt.Height - Tema.Px(6))) / 2;
+                lblBaslik.Location = new Point(x, ustY);
+                deger.Location = new Point(x - Tema.Px(2), lblBaslik.Bottom - Tema.Px(2));
+                alt.Location = new Point(x, deger.Bottom - Tema.Px(4));
+            }
+            kart.Resize += (s, e) => Yerlestir();
+            deger.SizeChanged += (s, e) => Yerlestir();
             return kart;
         }
 
@@ -241,18 +243,18 @@ namespace YuzmeKursu.UI.Formlar.Pano
                 var ozet = _s.Pano.Getir(DateTime.Today);
 
                 _lblOgrenci.Text = ozet.AktifOgrenci.ToString();
-                _lblOgrenciAlt.Text = $"↑ {ozet.BuAyYeniKayit} yeni";
+                _lblOgrenciAlt.Text = $"↑ bu ay {ozet.BuAyYeniKayit} yeni kayıt";
 
                 _lblGrup.Text = ozet.AktifGrup.ToString();
-                _lblGrupAlt.Text = $"%{ozet.DolulukOrani * 100:0} dolu";
+                _lblGrupAlt.Text = $"ortalama %{ozet.DolulukOrani * 100:0} dolu";
                 _lblGrupAlt.ForeColor = Tema.Ikincil;
 
                 _lblDevam.Text = $"%{ozet.DevamOrani * 100:0}";
-                _lblDevamAlt.Text = ozet.DevamOrani >= 0.85 ? "hedefte" : "hedef %85";
+                _lblDevamAlt.Text = ozet.DevamOrani >= 0.85 ? "hedefin üzerinde" : "hedef: %85";
                 _lblDevamAlt.ForeColor = ozet.DevamOrani >= 0.85 ? Tema.Yesil : Tema.Turuncu;
 
                 _lblTahsilat.Text = $"₺{ozet.BuAyTahsilat:#,0}";
-                _lblTahsilatAlt.Text = ozet.GecikenOdeme > 0 ? $"{ozet.GecikenOdeme} gecikme" : "gecikme yok";
+                _lblTahsilatAlt.Text = ozet.GecikenOdeme > 0 ? $"{ozet.GecikenOdeme} ödeme gecikmede" : "geciken ödeme yok";
                 _lblTahsilatAlt.ForeColor = ozet.GecikenOdeme > 0 ? Tema.Turuncu : Tema.Yesil;
 
                 YaklasanDersleriDoldur(ozet.HaftalikProgram);
@@ -342,7 +344,7 @@ namespace YuzmeKursu.UI.Formlar.Pano
 
         private static Label Deger()
         {
-            var l = Tema.Etiket("-", Tema.Koyu(20f), Tema.Baslik);
+            var l = Tema.Etiket("-", Tema.Koyu(18f), Tema.Baslik);
             return l;
         }
 
@@ -368,20 +370,10 @@ namespace YuzmeKursu.UI.Formlar.Pano
         {
             public DersSatiri(KursGrubu g, DateTime zaman)
             {
-                Height = Tema.Px(70);
+                Height = Tema.Px(74);
                 BackColor = Color.White;
 
-                var tarih = new YuvarlakPanel { Size = new Size(Tema.Px(54), Tema.Px(56)), Dolgu = Color.FromArgb(241, 245, 249), Yaricap = Tema.Px(10), Padding = new Padding(0) };
-                var gun = Tema.Etiket(zaman.Day.ToString(), Tema.Koyu(15f), Tema.Baslik);
-                var ayGun = Tema.Etiket($"{KisaAylar[zaman.Month - 1]}\n{KisaGunler[(int)zaman.DayOfWeek]}", Tema.Yazi(7.5f), Tema.Ikincil);
-                ayGun.TextAlign = ContentAlignment.TopCenter;
-                tarih.Controls.Add(gun);
-                tarih.Controls.Add(ayGun);
-                tarih.Resize += (s, e) =>
-                {
-                    gun.Location = new Point((tarih.Width - gun.Width) / 2, Tema.Px(3));
-                    ayGun.Location = new Point((tarih.Width - ayGun.Width) / 2, gun.Bottom - Tema.Px(5));
-                };
+                var tarih = new TarihRozeti(zaman) { Size = new Size(Tema.Px(56), Tema.Px(60)) };
 
                 var baslik = Tema.Etiket($"{g.Ad} · {g.Seviye.Aciklama()}", Tema.Kalin(10.5f), Tema.Baslik);
                 var saatIkon = Tema.Etiket(Simge.Saat, Tema.Ikon(9f), Tema.Ikincil);
@@ -416,6 +408,39 @@ namespace YuzmeKursu.UI.Formlar.Pano
                 base.OnPaint(e);
                 using var kalem = new Pen(Tema.Cizgi);
                 e.Graphics.DrawLine(kalem, Tema.Px(68), Height - 1, Width, Height - 1);
+            }
+        }
+
+        /// <summary>Yaklaşan ders satırındaki gün / ay / hafta günü kutusu.</summary>
+        private class TarihRozeti : Control
+        {
+            private readonly DateTime _zaman;
+
+            public TarihRozeti(DateTime zaman)
+            {
+                _zaman = zaman;
+                SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                         ControlStyles.UserPaint | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+                BackColor = Color.Transparent;
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                var r = new Rectangle(0, 0, Width - 1, Height - 1);
+                using (var yol = Tema.Yuvarlak(r, Tema.Px(10)))
+                using (var firca = new SolidBrush(Color.FromArgb(241, 245, 249)))
+                    g.FillPath(firca, yol);
+
+                using var gunFont = Tema.Koyu(14f);
+                using var kucukFont = Tema.Yazi(7.5f);
+                int ust = (int)(Height * 0.08);
+                TextRenderer.DrawText(g, _zaman.Day.ToString(), gunFont, new Rectangle(0, ust, Width, (int)(Height * 0.5)), Tema.Baslik,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.Bottom | TextFormatFlags.NoPadding);
+                TextRenderer.DrawText(g, $"{KisaAylar[_zaman.Month - 1]} · {KisaGunler[(int)_zaman.DayOfWeek]}", kucukFont,
+                    new Rectangle(0, ust + (int)(Height * 0.52), Width, (int)(Height * 0.35)), Tema.Ikincil,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.NoPadding);
             }
         }
 

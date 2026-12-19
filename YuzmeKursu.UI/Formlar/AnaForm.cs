@@ -1,6 +1,5 @@
 using System.Drawing.Drawing2D;
 using DevExpress.Utils;
-using DevExpress.Utils.Animation;
 using DevExpress.XtraEditors;
 using YuzmeKursu.UI.Formlar.Antrenor;
 using YuzmeKursu.UI.Formlar.GelisimTakip;
@@ -56,7 +55,6 @@ namespace YuzmeKursu.UI.Formlar
         private readonly FlowLayoutPanel _menuListesi;
         private readonly Dictionary<string, (YuvarlakButon Buton, Func<Form> Olustur)> _sayfalar = new();
         private readonly Dictionary<string, Form> _acikSayfalar = new();
-        private readonly TransitionManager _gecis = new();
         private readonly TextBox _txtArama;
         private readonly Label _lblZilRozet;
         private Form? _aktifSayfa;
@@ -166,17 +164,16 @@ namespace YuzmeKursu.UI.Formlar
 
             // ================= İçerik =================
             _icerik = new Panel { Dock = DockStyle.Fill, BackColor = Tema.Zemin, Padding = new Padding(Tema.Px(14), 0, Tema.Px(14), Tema.Px(14)) };
-            _gecis.Transitions.Add(new Transition { Control = _icerik, TransitionType = new FadeTransition() });
 
             Controls.Add(_icerik);
             Controls.Add(ust);
             Controls.Add(menu);
 
-            Shown += (s, e) =>
+            Shown += (s, e) => BeginInvoke(() =>
             {
                 Git(AnaSayfa);
                 BildirimSayisiniGuncelle();
-            };
+            });
         }
 
         // ================= Menü =================
@@ -278,10 +275,6 @@ namespace YuzmeKursu.UI.Formlar
             foreach (var (b, _) in _sayfalar.Values)
                 b.Secili = b == kayit.Buton;
 
-            bool animasyon = _aktifSayfa != null && IsHandleCreated;
-            if (animasyon)
-                _gecis.StartTransition(_icerik);
-
             Mesaj.Dene(this, () =>
             {
                 if (!_acikSayfalar.TryGetValue(sayfa, out var form) || form.IsDisposed)
@@ -303,8 +296,6 @@ namespace YuzmeKursu.UI.Formlar
                 _aktifSayfa = form;
             });
 
-            if (animasyon)
-                _gecis.EndTransition();
             BildirimSayisiniGuncelle();
         }
 

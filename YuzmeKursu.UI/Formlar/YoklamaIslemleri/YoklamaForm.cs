@@ -63,7 +63,7 @@ namespace YuzmeKursu.UI.Formlar.YoklamaIslemleri
                 _dtTarih.Location = new Point(lblTarih.Right + Tema.Px(10), y);
                 _lblOzet.Location = new Point(secim.Width - _lblOzet.Width - Tema.Px(20), y + Tema.Px(3));
             };
-            _lblOzet.TextChanged += (s, e) => _lblOzet.Left = secim.Width - _lblOzet.Width - Tema.Px(20);
+            _lblOzet.SizeChanged += (s, e) => _lblOzet.Left = secim.Width - _lblOzet.Width - Tema.Px(20);
 
             // ---- Yoklama tablosu ----
             _view = new GridView(_grid);

@@ -167,21 +167,32 @@ namespace YuzmeKursu.UI.Formlar.Pano
                 Margin = new Padding(0, 0, 0, Tema.Px(10))
             };
             balon.Controls.Add(etiket);
-            balon.Size = new Size(etiket.PreferredWidth + Tema.Px(28), etiket.PreferredHeight + Tema.Px(20));
-            var tercih = etiket.GetPreferredSize(new Size(maks - Tema.Px(28), 0));
-            balon.Size = new Size(tercih.Width + Tema.Px(28), tercih.Height + Tema.Px(20));
+            BalonuBoyutlandir(balon, etiket, maks);
 
             _sohbet.Controls.Add(balon);
             HizalamayiGuncelle();
             _sohbet.ScrollControlIntoView(balon);
         }
 
-        /// <summary>Kullanıcının mesajlarını sağa yaslar.</summary>
+        private static void BalonuBoyutlandir(Control balon, Label etiket, int maks)
+        {
+            etiket.MaximumSize = new Size(maks - Tema.Px(28), 0);
+            var tercih = etiket.GetPreferredSize(new Size(maks - Tema.Px(28), 0));
+            etiket.Size = tercih;
+            balon.Size = new Size(tercih.Width + Tema.Px(28), tercih.Height + Tema.Px(20));
+        }
+
+        /// <summary>Balonları panel genişliğine göre boyutlandırır, kullanıcı mesajlarını sağa yaslar.</summary>
         private void HizalamayiGuncelle()
         {
             int genislik = _sohbet.ClientSize.Width - Tema.Px(4);
+            if (genislik < Tema.Px(120))
+                return;
+            int maks = Math.Max(Tema.Px(160), genislik - Tema.Px(40));
             foreach (Control c in _sohbet.Controls)
             {
+                if (c.Tag is "sag" or "sol" && c.Controls.Count > 0 && c.Controls[0] is Label etiket)
+                    BalonuBoyutlandir(c, etiket, maks);
                 if (Equals(c.Tag, "sag"))
                     c.Margin = new Padding(Math.Max(0, genislik - c.Width), 0, 0, Tema.Px(10));
             }

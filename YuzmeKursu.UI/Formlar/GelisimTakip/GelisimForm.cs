@@ -90,7 +90,8 @@ namespace YuzmeKursu.UI.Formlar.GelisimTakip
             var tarih = _viewDegerlendirme.Columns.AddVisible(nameof(GelisimDegerlendirmesi.Tarih), "Tarih");
             tarih.DisplayFormat.FormatType = FormatType.DateTime;
             tarih.DisplayFormat.FormatString = "dd.MM.yyyy";
-            _viewDegerlendirme.Columns.AddVisible("Antrenor.AdSoyad", "Antrenör");
+            tarih.MinWidth = Tema.Px(100);
+            _viewDegerlendirme.Columns.AddVisible("Antrenor.AdSoyad", "Antrenör").MinWidth = Tema.Px(110);
             _viewDegerlendirme.Columns.AddVisible(nameof(GelisimDegerlendirmesi.NefesPuani), "Nefes");
             _viewDegerlendirme.Columns.AddVisible(nameof(GelisimDegerlendirmesi.KulacPuani), "Kulaç");
             _viewDegerlendirme.Columns.AddVisible(nameof(GelisimDegerlendirmesi.AyakVurusPuani), "Ayak");
