@@ -9,24 +9,38 @@ namespace YuzmeKursu.UI.Yardimcilar
     /// </summary>
     public static class Ayarlar
     {
+        /// <summary>Veritabanı ve kullanıcı ayarlarının tutulduğu klasör: %LocalAppData%\AquaMind</summary>
+        public static string VeriKlasoru { get; } =
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AquaMind");
+
         public static string? GeminiApiAnahtari { get; private set; }
         public static string? GeminiModel { get; private set; }
 
         public static void Yukle()
         {
-            try
+            // Önce kullanıcı klasöründeki (kurulumda oluşturulan), sonra uygulama klasöründeki ayar dosyası
+            foreach (var yol in new[]
+                     {
+                         Path.Combine(VeriKlasoru, "appsettings.json"),
+                         Path.Combine(AppContext.BaseDirectory, "appsettings.json")
+                     })
             {
-                var yol = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
-                if (File.Exists(yol))
+                try
                 {
+                    if (!File.Exists(yol))
+                        continue;
                     var json = JsonNode.Parse(File.ReadAllText(yol));
-                    GeminiApiAnahtari = json?["Gemini"]?["ApiKey"]?.GetValue<string>();
+                    var anahtar = json?["Gemini"]?["ApiKey"]?.GetValue<string>();
+                    if (string.IsNullOrWhiteSpace(anahtar))
+                        continue;
+                    GeminiApiAnahtari = anahtar;
                     GeminiModel = json?["Gemini"]?["Model"]?.GetValue<string>();
+                    break;
                 }
-            }
-            catch
-            {
-                // Ayar dosyası bozuksa yapay zekâ özellikleri devre dışı kalır
+                catch
+                {
+                    // Ayar dosyası bozuksa sıradakine bakılır; hiçbiri yoksa yapay zekâ devre dışı kalır
+                }
             }
 
             // Ortam değişkeni de kabul edilir

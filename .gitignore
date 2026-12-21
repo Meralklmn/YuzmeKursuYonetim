@@ -42,3 +42,8 @@ secrets.json
 _*.bat
 _*_log.txt
 _commit_mesaji.txt
+
+## Yayin ve kurulum ciktilari
+yayin/
+kurulum/cikti/
+kurulum/yayinla_log.txt

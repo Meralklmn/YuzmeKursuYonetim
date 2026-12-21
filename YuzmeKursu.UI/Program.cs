@@ -21,7 +21,9 @@ namespace YuzmeKursu.UI
             try
             {
                 Ayarlar.Yukle();
-                var veritabaniYolu = Path.Combine(AppContext.BaseDirectory, "yuzmekursu.db");
+                // Veritabanı kullanıcının kendi klasöründe tutulur (Program Files'a yazılamaz)
+                Directory.CreateDirectory(Ayarlar.VeriKlasoru);
+                var veritabaniYolu = Path.Combine(Ayarlar.VeriKlasoru, "yuzmekursu.db");
                 var servisler = UygulamaServisleri.Olustur(veritabaniYolu);
                 Application.Run(new AnaForm(servisler));
             }
