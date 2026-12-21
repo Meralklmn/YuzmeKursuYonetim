@@ -45,6 +45,7 @@ namespace YuzmeKursu.UI.Formlar.GelisimTakip
             ai.YaziRengi = Color.White;
             ai.IkonRengi = Color.White;
             _baslik.Dugme("Yeni Değerlendirme", Simge.Ekle, YeniDegerlendirme, birincil: true);
+            _baslik.Dugme("Karne (PDF)", Simge.Rapor, KarnePdf);
             _baslik.Dugme("Düzenle", Simge.Duzenle, Duzenle);
             _baslik.Dugme("Sil", Simge.Sil, Sil);
             _baslik.AltBaslik = "Antrenör değerlendirmeleri ve öğrencinin zaman içindeki gelişimi";
@@ -275,6 +276,21 @@ namespace YuzmeKursu.UI.Formlar.GelisimTakip
                 Cursor = Cursors.Default;
                 _baslik.AltBaslik = "Antrenör değerlendirmeleri ve öğrencinin zaman içindeki gelişimi";
             }
+        }
+
+        private void KarnePdf()
+        {
+            var ogrenci = SeciliOgrenci;
+            if (ogrenci == null)
+            {
+                Mesaj.Uyari(this, "Lütfen soldaki listeden bir öğrenci seçin.");
+                return;
+            }
+            Mesaj.Dene(this, () =>
+            {
+                var rapor = Raporlar.RaporOlusturucu.GelisimKarnesi(_s.Rapor.GelisimKarnesi(ogrenci.Id));
+                Raporlar.RaporOlusturucu.PdfKaydet(this, rapor, $"Gelisim_Karnesi_{ogrenci.Ad}_{ogrenci.Soyad}");
+            });
         }
 
         private void YeniDegerlendirme()

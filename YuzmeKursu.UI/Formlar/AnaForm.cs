@@ -90,7 +90,7 @@ namespace YuzmeKursu.UI.Formlar
             MenuOgesi(Yoklama, Simge.Liste, () => new YoklamaForm(_servisler.Yoklama, _servisler.KursGrubu));
             MenuOgesi(Odemeler, Simge.Para, () => new OdemeListeForm(_servisler.Odeme));
             MenuOgesi(GelisimAi, Simge.Grafik, () => new GelisimForm(_servisler));
-            MenuOgesi(Raporlar, Simge.Rapor, () => new HazirlaniyorForm(Raporlar, "20 Aralık"));
+            MenuOgesi(Raporlar, Simge.Rapor, () => new YuzmeKursu.UI.Raporlar.RaporlarForm(_servisler));
             MenuOgesi(Bildirimler, Simge.Zil, () => new BildirimForm(_servisler.Pano));
 
             var asistanKarti = AsistanKarti();

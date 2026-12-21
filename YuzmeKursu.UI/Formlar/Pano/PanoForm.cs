@@ -187,7 +187,7 @@ namespace YuzmeKursu.UI.Formlar.Pano
             izgara.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
             izgara.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
             izgara.Controls.Add(new KutuButon(Simge.KisiEkle, "Yeni Öğrenci Ekle", _gezinti.YeniOgrenci), 0, 0);
-            izgara.Controls.Add(new KutuButon(Simge.Rapor, "Rapor Al", () => _gezinti.Yakinda("Raporlama", "20 Aralık")), 1, 0);
+            izgara.Controls.Add(new KutuButon(Simge.Rapor, "Rapor Al", () => _gezinti.Git(AnaForm.Raporlar)), 1, 0);
             izgara.Controls.Add(new KutuButon(Simge.Takvim, "Ders Programı", () => _gezinti.Git(AnaForm.KursGruplari)), 0, 1);
             izgara.Controls.Add(new KutuButon(Simge.Liste, "Yoklama Al", () => _gezinti.Git(AnaForm.Yoklama)), 1, 1);
             return Kart(Simge.Ampul, "Hızlı İşlemler", null, null, izgara);
