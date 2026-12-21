@@ -39,6 +39,11 @@ namespace YuzmeKursu.UI.Formlar.GelisimTakip
             Text = "Gelişim Takibi";
             BackColor = Tema.Zemin;
 
+            var ai = _baslik.Dugme("AI ile Analiz Et", Simge.Ampul, YapayZekaAnalizi);
+            ai.Dolgu = Tema.Mor;
+            ai.UzerindeDolgu = Color.FromArgb(109, 40, 217);
+            ai.YaziRengi = Color.White;
+            ai.IkonRengi = Color.White;
             _baslik.Dugme("Yeni Değerlendirme", Simge.Ekle, YeniDegerlendirme, birincil: true);
             _baslik.Dugme("Düzenle", Simge.Duzenle, Duzenle);
             _baslik.Dugme("Sil", Simge.Sil, Sil);
@@ -104,6 +109,7 @@ namespace YuzmeKursu.UI.Formlar.GelisimTakip
             sure.DisplayFormat.FormatString = "0.#";
             _viewDegerlendirme.Columns.AddVisible(nameof(GelisimDegerlendirmesi.OnerilenSeviye), "Önerilen Seviye");
             _viewDegerlendirme.Columns.AddVisible(nameof(GelisimDegerlendirmesi.AntrenorNotu), "Not");
+            _viewDegerlendirme.Columns.AddVisible(nameof(GelisimDegerlendirmesi.YapayZekaYorumu), "AI Yorumu");
 
             var gecmisKart = new YuvarlakPanel { Dock = DockStyle.Fill, Padding = new Padding(Tema.Px(12)), Margin = new Padding(Tema.Px(8)) };
             gecmisKart.Controls.Add(_gridDegerlendirme);
@@ -223,6 +229,51 @@ namespace YuzmeKursu.UI.Formlar.GelisimTakip
                     sv.LineStyle.Thickness = 2;
                     sv.MarkerVisibility = DefaultBoolean.True;
                 }
+            }
+        }
+
+        private bool _analizSuruyor;
+
+        /// <summary>Seçili öğrencinin değerlendirme geçmişini Gemini'ye yorumlatır.</summary>
+        private async void YapayZekaAnalizi()
+        {
+            var ogrenci = SeciliOgrenci;
+            if (ogrenci == null)
+            {
+                Mesaj.Uyari(this, "Lütfen soldaki listeden bir öğrenci seçin.");
+                return;
+            }
+            if (!_s.YapayZeka.Hazir)
+            {
+                Mesaj.Uyari(this, "Yapay zekâ için Gemini API anahtarı tanımlı değil.\n\n" +
+                                  "Uygulama klasöründeki appsettings.json dosyasına anahtarınızı yazıp uygulamayı yeniden başlatın.");
+                return;
+            }
+            if (_analizSuruyor)
+                return;
+
+            _analizSuruyor = true;
+            Cursor = Cursors.WaitCursor;
+            _baslik.AltBaslik = $"{ogrenci.AdSoyad} için yapay zekâ analizi hazırlanıyor...";
+            try
+            {
+                var gecmis = _s.Gelisim.Degerlendirmeler(ogrenci.Id);
+                var analiz = await _s.YapayZeka.GelisimAnaliziAsync(ogrenci, gecmis);
+                _s.Gelisim.YapayZekaYorumuKaydet(ogrenci.Id, analiz.Yorum);
+
+                using var form = new YapayZekaAnalizForm(ogrenci, analiz, seviye => _s.Gelisim.SeviyeGuncelle(ogrenci.Id, seviye));
+                form.ShowDialog(this);
+                Yenile();
+            }
+            catch (Exception ex)
+            {
+                Mesaj.Hata(this, ex.Message);
+            }
+            finally
+            {
+                _analizSuruyor = false;
+                Cursor = Cursors.Default;
+                _baslik.AltBaslik = "Antrenör değerlendirmeleri ve öğrencinin zaman içindeki gelişimi";
             }
         }
 

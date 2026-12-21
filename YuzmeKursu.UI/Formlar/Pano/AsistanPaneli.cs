@@ -27,7 +27,9 @@ namespace YuzmeKursu.UI.Formlar.Pano
             simge.Location = new Point(0, Tema.Px(4));
             var baslik = Tema.Etiket("AquaMind AI", Tema.Koyu(13f), Tema.Baslik);
             baslik.Location = new Point(Tema.Px(28), 0);
-            var durum = Tema.Etiket("●  Çevrimiçi", Tema.Yazi(9f), Tema.Yesil);
+            var durum = bot.YapayZekaHazir
+                ? Tema.Etiket("●  Gemini bağlı", Tema.Yazi(9f), Tema.Yesil)
+                : Tema.Etiket("●  Çevrimdışı (API anahtarı yok)", Tema.Yazi(9f), Tema.Turuncu);
             durum.Location = new Point(Tema.Px(30), Tema.Px(28));
             var robot = new IkonDaire
             {
@@ -107,22 +109,32 @@ namespace YuzmeKursu.UI.Formlar.Pano
 
         public void Odaklan() => _txtSoru.Focus();
 
-        private void Sor(string soru)
+        private bool _bekleniyor;
+
+        private async void Sor(string soru)
         {
-            if (string.IsNullOrWhiteSpace(soru))
+            if (string.IsNullOrWhiteSpace(soru) || _bekleniyor)
                 return;
+            _bekleniyor = true;
             _txtSoru.Clear();
             KullaniciMesaji(soru.Trim());
+            var dusunuyor = Balon("Düşünüyorum...", Color.White, Tema.Ikincil, sagda: false);
             string cevap;
             try
             {
-                cevap = _bot.Cevapla(soru);
+                cevap = await _bot.CevaplaAsync(soru);
             }
             catch (Exception ex)
             {
                 cevap = "Cevap hazırlanırken bir hata oluştu: " + ex.Message;
             }
-            BotMesaji(cevap);
+            finally
+            {
+                _bekleniyor = false;
+            }
+            _sohbet.Controls.Remove(dusunuyor);
+            dusunuyor.Dispose();
+            BotMesaji(cevap.Replace("**", ""));
         }
 
         private void Oneri(string simge, string metin)
@@ -151,7 +163,7 @@ namespace YuzmeKursu.UI.Formlar.Pano
 
         private void KullaniciMesaji(string metin) => Balon(metin, Tema.Ana, Color.White, sagda: true);
 
-        private void Balon(string metin, Color zemin, Color yazi, bool sagda)
+        private Control Balon(string metin, Color zemin, Color yazi, bool sagda)
         {
             int maks = Math.Max(Tema.Px(160), _sohbet.ClientSize.Width - Tema.Px(56));
             var etiket = Tema.Etiket(metin, Tema.Yazi(10f), yazi);
@@ -172,6 +184,7 @@ namespace YuzmeKursu.UI.Formlar.Pano
             _sohbet.Controls.Add(balon);
             HizalamayiGuncelle();
             _sohbet.ScrollControlIntoView(balon);
+            return balon;
         }
 
         private static void BalonuBoyutlandir(Control balon, Label etiket, int maks)

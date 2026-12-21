@@ -20,6 +20,7 @@ namespace YuzmeKursu.UI
 
             try
             {
+                Ayarlar.Yukle();
                 var veritabaniYolu = Path.Combine(AppContext.BaseDirectory, "yuzmekursu.db");
                 var servisler = UygulamaServisleri.Olustur(veritabaniYolu);
                 Application.Run(new AnaForm(servisler));

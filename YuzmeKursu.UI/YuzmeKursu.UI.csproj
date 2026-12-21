@@ -16,6 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="appsettings.json" Condition="Exists('appsettings.json')" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="appsettings.example.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\YuzmeKursu.Entities\YuzmeKursu.Entities.csproj" />
     <ProjectReference Include="..\YuzmeKursu.DataAccess\YuzmeKursu.DataAccess.csproj" />
     <ProjectReference Include="..\YuzmeKursu.Business\YuzmeKursu.Business.csproj" />

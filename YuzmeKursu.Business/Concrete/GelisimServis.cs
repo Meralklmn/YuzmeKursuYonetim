@@ -46,6 +46,23 @@ namespace YuzmeKursu.Business.Concrete
 
         public void Sil(int id) => _degerlendirmeRepo.Sil(id);
 
+        public void YapayZekaYorumuKaydet(int ogrenciId, string yorum)
+        {
+            var son = _degerlendirmeRepo.GetirHepsi(d => d.OgrenciId == ogrenciId && d.AktifMi)
+                                        .OrderByDescending(d => d.Tarih).FirstOrDefault()
+                ?? throw new IsKuraliException("Yorumun kaydedileceği bir değerlendirme bulunamadı.");
+            son.YapayZekaYorumu = yorum.Length > 4000 ? yorum[..4000] : yorum;
+            _degerlendirmeRepo.Guncelle(son);
+        }
+
+        public void SeviyeGuncelle(int ogrenciId, Entities.Enums.SeviyeTuru seviye)
+        {
+            var ogrenci = _ogrenciRepo.GetirId(ogrenciId)
+                ?? throw new IsKuraliException("Öğrenci bulunamadı.");
+            ogrenci.MevcutSeviye = seviye;
+            _ogrenciRepo.Guncelle(ogrenci);
+        }
+
         private void Dogrula(GelisimDegerlendirmesi d)
         {
             if (d.OgrenciId <= 0)

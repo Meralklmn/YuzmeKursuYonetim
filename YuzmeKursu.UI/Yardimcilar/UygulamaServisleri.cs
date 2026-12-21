@@ -20,6 +20,7 @@ namespace YuzmeKursu.UI.Yardimcilar
         public IGelisimServis Gelisim { get; }
         public IYoklamaServis Yoklama { get; private init; } = null!;
         public IOdemeServis Odeme { get; private init; } = null!;
+        public IYapayZekaServis YapayZeka { get; private init; } = null!;
 
         private UygulamaServisleri(IOgrenciServis ogrenci, IAntrenorServis antrenor,
                                    IKursGrubuServis kursGrubu, IKayitServis kayit, IPanoServis pano, IGelisimServis gelisim)
@@ -56,7 +57,8 @@ namespace YuzmeKursu.UI.Yardimcilar
                 new GelisimServis(ogrenciRepo, degerlendirmeRepo))
             {
                 Yoklama = new YoklamaServis(yoklamaRepo, kayitRepo, grupRepo),
-                Odeme = new OdemeServis(odemeRepo, kayitRepo)
+                Odeme = new OdemeServis(odemeRepo, kayitRepo),
+                YapayZeka = new GeminiServis(Ayarlar.GeminiApiAnahtari, Ayarlar.GeminiModel)
             };
         }
     }

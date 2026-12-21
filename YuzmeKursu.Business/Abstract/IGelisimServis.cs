@@ -15,6 +15,12 @@ namespace YuzmeKursu.Business.Abstract
         void Guncelle(GelisimDegerlendirmesi degerlendirme);
         void Sil(int id);
 
+        /// <summary>Yapay zekâ yorumunu öğrencinin en son değerlendirmesine kaydeder.</summary>
+        void YapayZekaYorumuKaydet(int ogrenciId, string yorum);
+
+        /// <summary>Öğrencinin mevcut seviyesini günceller.</summary>
+        void SeviyeGuncelle(int ogrenciId, Entities.Enums.SeviyeTuru seviye);
+
         /// <summary>Değerlendirme formu için tüm aktif öğrenciler.</summary>
         List<Ogrenci> AktifOgrenciler();
     }

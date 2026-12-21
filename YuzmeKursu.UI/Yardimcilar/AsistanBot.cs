@@ -5,9 +5,9 @@ using YuzmeKursu.Entities.Enums;
 namespace YuzmeKursu.UI.Yardimcilar
 {
     /// <summary>
-    /// Asistan sohbetinin şimdilik kural tabanlı cevapları: soruyu anahtar kelimelerle
-    /// tanıyıp veritabanından cevap üretir. Serbest sorular için yapay zekâ
-    /// (Gemini) bağlantısı ayrı bir serviste eklenecek.
+    /// Asistan sohbetinin beyni. Gemini API anahtarı tanımlıysa soruyu, kurs verilerinden
+    /// hazırladığı bağlamla birlikte yapay zekâya sorar; tanımlı değilse veya servis
+    /// hata verirse anahtar kelimelere göre veritabanından kural tabanlı cevap üretir.
     /// </summary>
     public class AsistanBot
     {
@@ -17,6 +17,57 @@ namespace YuzmeKursu.UI.Yardimcilar
         public AsistanBot(UygulamaServisleri servisler)
         {
             _s = servisler;
+        }
+
+        public bool YapayZekaHazir => _s.YapayZeka.Hazir;
+
+        /// <summary>Önce yapay zekâyı dener; olmazsa kural tabanlı cevaba döner.</summary>
+        public async Task<string> CevaplaAsync(string soru)
+        {
+            if (!_s.YapayZeka.Hazir)
+                return Cevapla(soru);
+            try
+            {
+                return await _s.YapayZeka.SorAsync(soru, BaglamOlustur());
+            }
+            catch (Exception ex)
+            {
+                return Cevapla(soru) + $"\n\n(Yapay zekâya ulaşılamadı, cevap kayıtlı verilerden hazırlandı: {ex.Message})";
+            }
+        }
+
+        /// <summary>Yapay zekâya gönderilecek, kursun güncel durumunu özetleyen metin.</summary>
+        public string BaglamOlustur()
+        {
+            var bugun = DateTime.Today;
+            var ozet = _s.Pano.Getir(bugun);
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"Bugün: {bugun.ToString("dd MMMM yyyy, dddd", Tr)}");
+            sb.AppendLine($"Aktif öğrenci: {ozet.AktifOgrenci}, aktif kurs grubu: {ozet.AktifGrup}, " +
+                          $"son 30 gün devam oranı: %{ozet.DevamOrani * 100:0}, bu ay tahsilat: {ozet.BuAyTahsilat:#,0} TL");
+            sb.AppendLine("Kurs grupları:");
+            foreach (var g in _s.KursGrubu.Listele())
+                sb.AppendLine($"- {g.Ad}: {g.Seviye.Aciklama()}, {g.Gun.Aciklama()} {g.BaslangicSaati:hh\\:mm}, " +
+                              $"{g.SureDakika} dk, antrenör {g.Antrenor?.AdSoyad}, havuz {g.Havuz?.Ad}, " +
+                              $"{g.AktifOgrenciSayisi}/{g.Kontenjan} öğrenci, aylık {g.AylikUcret:#,0} TL");
+            sb.AppendLine("Öğrenciler ve son gelişim değerlendirmeleri:");
+            foreach (var o in _s.Ogrenci.Listele())
+            {
+                var son = _s.Gelisim.Degerlendirmeler(o.Id).LastOrDefault();
+                sb.Append($"- {o.AdSoyad}, {o.Yas} yaş, seviye {o.MevcutSeviye.Aciklama()}");
+                if (son != null)
+                    sb.Append($"; son değerlendirme {son.Tarih:dd.MM.yyyy}: nefes {son.NefesPuani}, kulaç {son.KulacPuani}, " +
+                              $"ayak {son.AyakVurusPuani}, dayanıklılık {son.DayaniklilikPuani}" +
+                              (son.Sure25mSaniye.HasValue ? $", 25 m {son.Sure25mSaniye:0.#} sn" : ""));
+                sb.AppendLine();
+            }
+            if (ozet.Uyarilar.Count > 0)
+            {
+                sb.AppendLine("Uyarılar:");
+                foreach (var u in ozet.Uyarilar)
+                    sb.AppendLine($"- {u.Baslik}: {u.Metin}");
+            }
+            return sb.ToString();
         }
 
         public string Cevapla(string soru)
@@ -40,7 +91,7 @@ namespace YuzmeKursu.UI.Yardimcilar
             if (Icerir(q, "kaç öğrenci", "öğrenci sayısı", "kaç kişi"))
                 return $"Şu an {_s.Pano.Getir(DateTime.Today).AktifOgrenci} aktif öğrenci kayıtlı.";
 
-            return "Bu soruyu henüz anlayamadım. Serbest sorular için yapay zekâ bağlantısı yakında eklenecek. " +
+            return "Bu soruyu kayıtlı verilerden cevaplayamadım. Yapay zekâ bağlantısı açık olduğunda serbest sorular da cevaplanır. " +
                    "Şimdilik ders programı, devamsızlık, kontenjan, ödemeler veya bir öğrencinin gelişimi hakkında sorabilirsiniz.";
         }
 
