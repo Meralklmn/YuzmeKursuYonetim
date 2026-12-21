@@ -20,6 +20,7 @@ namespace YuzmeKursu.Business.Concrete
         private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(60) };
         private static readonly CultureInfo Tr = new("tr-TR");
 
+        private const string YedekModel = "gemini-3.5-flash-lite";
         private readonly string? _apiAnahtari;
         private readonly string _model;
 
@@ -75,7 +76,39 @@ namespace YuzmeKursu.Business.Concrete
 
         // ---------------------------------------------------------------------
 
+        /// <summary>
+        /// İsteği gönderir; servis yoğunsa (429/503) kısa aralıklarla yeniden dener,
+        /// yine olmazsa daha hafif yedek modele geçer.
+        /// </summary>
         private async Task<string> IstekGonderAsync(string sistem, string istem, bool jsonCevap, CancellationToken iptal)
+        {
+            var modeller = _model == YedekModel ? new[] { _model } : new[] { _model, YedekModel };
+            YapayZekaException? sonHata = null;
+            foreach (var model in modeller)
+            {
+                for (int deneme = 0; deneme < 3; deneme++)
+                {
+                    try
+                    {
+                        return await TekIstekAsync(model, sistem, istem, jsonCevap, iptal);
+                    }
+                    catch (GeciciHataException ex)
+                    {
+                        sonHata = ex;
+                        await Task.Delay(TimeSpan.FromSeconds(1.5 * (deneme + 1)), iptal);
+                    }
+                }
+            }
+            throw new YapayZekaException("Yapay zekâ servisi şu an çok yoğun. Birkaç dakika sonra tekrar deneyin.", sonHata);
+        }
+
+        /// <summary>Servisin geçici olarak yoğun olduğunu belirtir (yeniden denenebilir).</summary>
+        private class GeciciHataException : YapayZekaException
+        {
+            public GeciciHataException(string mesaj) : base(mesaj) { }
+        }
+
+        private async Task<string> TekIstekAsync(string model, string sistem, string istem, bool jsonCevap, CancellationToken iptal)
         {
             if (_apiAnahtari == null)
                 throw new YapayZekaException(
@@ -96,7 +129,7 @@ namespace YuzmeKursu.Business.Concrete
             if (jsonCevap)
                 govde["generationConfig"] = new JsonObject { ["responseMimeType"] = "application/json" };
 
-            using var istek = new HttpRequestMessage(HttpMethod.Post, string.Format(AdresKalibi, _model))
+            using var istek = new HttpRequestMessage(HttpMethod.Post, string.Format(AdresKalibi, model))
             {
                 Content = JsonContent.Create(govde)
             };
@@ -117,6 +150,8 @@ namespace YuzmeKursu.Business.Concrete
             }
 
             var icerik = await cevap.Content.ReadAsStringAsync(iptal);
+            if ((int)cevap.StatusCode is 429 or 500 or 503)
+                throw new GeciciHataException($"Servis yoğun ({(int)cevap.StatusCode}).");
             if (!cevap.IsSuccessStatusCode)
             {
                 string ayrinti = icerik;

@@ -32,7 +32,7 @@ namespace YuzmeKursu.UI.Yardimcilar
             }
             catch (Exception ex)
             {
-                return Cevapla(soru) + $"\n\n(Yapay zekâya ulaşılamadı, cevap kayıtlı verilerden hazırlandı: {ex.Message})";
+                return $"{ex.Message}\n\nKayıtlı verilerden hazırlanan cevap:\n{Cevapla(soru)}";
             }
         }
 

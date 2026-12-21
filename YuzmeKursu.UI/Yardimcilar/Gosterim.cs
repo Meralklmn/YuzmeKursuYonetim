@@ -112,6 +112,22 @@ namespace YuzmeKursu.UI.Yardimcilar
             e.Handled = true;
         }
 
+        /// <summary>Yapay zekâ cevabındaki Markdown işaretlerini düz metne çevirir.</summary>
+        public static string MarkdownTemizle(string metin)
+        {
+            var satirlar = metin.Replace("\r", "").Split('\n').Select(s =>
+            {
+                var t = s.TrimEnd();
+                var bas = t.TrimStart();
+                if (bas.StartsWith("* ") || bas.StartsWith("- "))
+                    t = t[..(t.Length - bas.Length)] + "• " + bas[2..];
+                if (bas.StartsWith("#"))
+                    t = bas.TrimStart('#').Trim();
+                return t.Replace("**", "").Replace("__", "").Trim('*');
+            });
+            return string.Join("\n", satirlar).Trim();
+        }
+
         public static void SeviyeleriDoldur(ImageComboBoxItemCollection liste)
         {
             foreach (SeviyeTuru s in Enum.GetValues<SeviyeTuru>())

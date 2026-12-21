@@ -38,7 +38,7 @@ namespace YuzmeKursu.UI.Formlar.GelisimTakip
             baslik.Height = Tema.Px(36);
 
             var metin = new System.Text.StringBuilder();
-            metin.AppendLine(analiz.Yorum.Replace("**", ""));
+            metin.AppendLine(Gosterim.MarkdownTemizle(analiz.Yorum));
             if (analiz.OnerilenSeviye.HasValue)
             {
                 metin.AppendLine();
@@ -110,6 +110,12 @@ namespace YuzmeKursu.UI.Formlar.GelisimTakip
             kart.Controls.Add(alt);
             kart.Controls.Add(baslik);
             Controls.Add(kart);
+            Shown += (s, e) =>
+            {
+                icerik.SelectionStart = 0;
+                icerik.SelectionLength = 0;
+                kapat.Focus();
+            };
         }
     }
 }

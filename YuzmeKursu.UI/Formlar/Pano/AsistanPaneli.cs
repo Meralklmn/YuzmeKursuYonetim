@@ -134,7 +134,7 @@ namespace YuzmeKursu.UI.Formlar.Pano
             }
             _sohbet.Controls.Remove(dusunuyor);
             dusunuyor.Dispose();
-            BotMesaji(cevap.Replace("**", ""));
+            BotMesaji(Gosterim.MarkdownTemizle(cevap));
         }
 
         private void Oneri(string simge, string metin)
@@ -165,7 +165,7 @@ namespace YuzmeKursu.UI.Formlar.Pano
 
         private Control Balon(string metin, Color zemin, Color yazi, bool sagda)
         {
-            int maks = Math.Max(Tema.Px(160), _sohbet.ClientSize.Width - Tema.Px(56));
+            int maks = Math.Max(Tema.Px(160), _sohbet.Width - SystemInformation.VerticalScrollBarWidth - Tema.Px(46));
             var etiket = Tema.Etiket(metin, Tema.Yazi(10f), yazi);
             etiket.MaximumSize = new Size(maks - Tema.Px(28), 0);
             etiket.Location = new Point(Tema.Px(14), Tema.Px(10));
@@ -198,7 +198,7 @@ namespace YuzmeKursu.UI.Formlar.Pano
         /// <summary>Balonları panel genişliğine göre boyutlandırır, kullanıcı mesajlarını sağa yaslar.</summary>
         private void HizalamayiGuncelle()
         {
-            int genislik = _sohbet.ClientSize.Width - Tema.Px(4);
+            int genislik = _sohbet.Width - SystemInformation.VerticalScrollBarWidth - Tema.Px(6);
             if (genislik < Tema.Px(120))
                 return;
             int maks = Math.Max(Tema.Px(160), genislik - Tema.Px(40));
