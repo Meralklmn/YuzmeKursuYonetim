@@ -71,6 +71,13 @@ Veritabanı ilk açılışta `%LocalAppData%\AquaMind\yuzmekursu.db` konumunda o
    `kurulum/cikti/AquaMind_Kurulum_1.0.0.exe` kurulum dosyası oluşturulur.
 3. Kurulum sihirbazında Gemini API anahtarı isteğe bağlı olarak girilebilir; anahtar kullanıcının kendi klasörüne kaydedilir.
 
+## Proje Raporu
+
+YMH219 dersi final raporu `Rapor/` klasöründedir:
+
+- [AquaMind_Proje_Raporu.pdf](Rapor/AquaMind_Proje_Raporu.pdf)
+- [AquaMind_Proje_Raporu.docx](Rapor/AquaMind_Proje_Raporu.docx)
+
 ## Yapay Zekâ Kullanımı Hakkında
 
 - Uygulamanın yapay zekâ özellikleri Google Gemini API'si ile çalışır; üretilen yorumlar antrenör kararını destekler, yerine geçmez.
